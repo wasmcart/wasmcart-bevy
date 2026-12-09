@@ -136,9 +136,22 @@ Build and pack:
 rustup target add wasm32-wasip1
 cargo build --release --target wasm32-wasip1
 npx -p wasmcart wasmcart-pack --wasm target/wasm32-wasip1/release/my_game.wasm \
-  --assets assets --name my-game --version 0.1.0 --width 1280 --height 720 -o my-game.wasc
+  --assets assets --art art/ --name my-game --version 0.1.0 -o my-game.wasc \
+  --title "My Game" --description "One or two sentences." --author "Your Name" \
+  --controls dpad,left_stick,a,start --width 1280 --height 720
+npx wasmcart check my-game.wasc    # what the cart still lacks (wasmcart 0.47.0 or later)
 npx wasmcart my-game.wasc
 ```
+
+**Art.** A cart for players carries its own pictures: launchers show them, and
+a cart without them is a blank tile. Put `icon.png` (512 x 512, no text),
+`cover.png` (2:3, 600 x 900 or more, the name on it) and three to six
+`screenshot-N.png` of real play in `art/` and pack with `--art art/`; sizes,
+labels and the optional pictures are in
+[docs/art.md](https://github.com/wasmcart/wasmcart/blob/main/docs/art.md).
+`--title`, `--description` and `--author` are the words shown beside them.
+[AGENTS.md](AGENTS.md) is the checklist for an agent making a game: copy it
+into the game's project.
 
 ### Why wasm32-wasip1
 

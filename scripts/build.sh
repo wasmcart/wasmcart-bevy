@@ -2,6 +2,9 @@
 # Build example carts into dist/<name>.wasc.
 #   scripts/build.sh                 # every example
 #   scripts/build.sh star-catcher    # one
+# An example's files come from examples/<name>/assets and its launcher art
+# from examples/<name>/art, once that holds a picture or an art.json
+# (https://github.com/wasmcart/wasmcart/blob/main/docs/art.md).
 # Needs: rustup (rust-toolchain.toml pins stable + wasm32-wasip1) and node.
 # wasmcart-pack comes from npx (the wasmcart package), or from a wasmcart
 # checkout named by WASMCART_DIR.
@@ -17,6 +20,8 @@ pack() {
     npx --yes -p wasmcart wasmcart-pack "$@"
   fi
 }
+
+AUTHOR="wasmcart-bevy"
 
 # name width height controls title description [package features]
 CARTS=(
@@ -34,10 +39,16 @@ for entry in "${CARTS[@]}"; do
   cargo build --release -p "$pkg" ${features:+--features "$features"}
   wasm="target/wasm32-wasip1/release/${pkg//-/_}.wasm"
   node scripts/wasm-imports.mjs "$wasm" >/dev/null
-  args=(--wasm "$wasm" --name "$name" --title "$title" --description "$desc"
+  args=(--wasm "$wasm" --name "$name" --title "$title" --description "$desc" --author "$AUTHOR"
         --version "$(cargo metadata --no-deps --format-version 1 | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s).packages[0].version))')"
         --width "$w" --height "$h" --controls "$controls" --output "dist/$name.wasc")
   [[ -d "examples/$pkg/assets" ]] && args+=(--assets "examples/$pkg/assets")
-  pack "${args[@]}" | tail -1
+  # Launcher art, once the directory holds something wasmcart-pack --art reads.
+  if [[ -n "$(find "examples/$pkg/art" -maxdepth 1 \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -name art.json \) 2>/dev/null | head -n 1)" ]]; then
+    args+=(--art "examples/$pkg/art")
+  fi
+  # The size line, then the checklist wasmcart-pack 0.47.0 and later print for
+  # what the cart lacks that launchers show.
+  pack "${args[@]}" | awk '/^Checklist:/ { list = 1 } list || /Total:/'
   echo "built dist/$name.wasc"
 done
