@@ -1,0 +1,25 @@
+{
+  "icon": "icon.png",
+  "cover": "cover.jpg",
+  "background": "background.jpg",
+  "logo": "logo.png",
+  "title": "title.png",
+  "screenshots": [
+    {
+      "path": "screenshot-1.jpg",
+      "label": "Dropped balls fall past the turntable and bounce among the metal and plastic spheres"
+    },
+    {
+      "path": "screenshot-2.jpg",
+      "label": "The whole scene from above: a shadowed sun and three coloured lights circling it"
+    },
+    {
+      "path": "screenshot-3.jpg",
+      "label": "Close on the cube, torus and cylinder as they turn"
+    },
+    {
+      "path": "screenshot-4.jpg",
+      "label": "A low orbit: the roughness ramp, smooth to rough, catches the coloured lights"
+    }
+  ]
+}

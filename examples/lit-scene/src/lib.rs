@@ -8,10 +8,16 @@
 use bevy::prelude::*;
 use wasmcart_bevy::prelude::*;
 
+// The `key-art` feature renders at 4K, for the launcher art (tools/capture-art.mjs).
+#[cfg(not(feature = "key-art"))]
+const SIZE: (u32, u32) = (960, 540);
+#[cfg(feature = "key-art")]
+const SIZE: (u32, u32) = (3840, 2160);
+
 #[cfg(not(feature = "prefer-core"))]
-const CART: CartConfig = CartConfig::new(960, 540).webgpu().debug();
+const CART: CartConfig = CartConfig::new(SIZE.0, SIZE.1).webgpu().debug();
 #[cfg(feature = "prefer-core")]
-const CART: CartConfig = CartConfig::new(960, 540).webgpu().debug().prefer_core();
+const CART: CartConfig = CartConfig::new(SIZE.0, SIZE.1).webgpu().debug().prefer_core();
 
 fn app() -> App {
     let mut app = App::new();

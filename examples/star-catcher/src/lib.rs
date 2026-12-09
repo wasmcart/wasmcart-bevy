@@ -2,6 +2,8 @@
 //!
 //! Fly the ship with the left stick or the d-pad, catch the falling stars,
 //! dodge the red rocks. A boosts. Three hits ends the run; Start plays again.
+//! A debugging host can write the `autopilot` debug field to have the ship
+//! fly itself (the launcher screenshots are taken that way).
 //!
 //! What it exercises: sprites loaded from the cart's own assets through Bevy's
 //! asset server, `Mesh2d` shapes, `Text2d` with Bevy's default font, a WAV
@@ -91,7 +93,10 @@ fn setup(
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<ColorMaterial>>,
     mut rng: ResMut<Rng>,
+    mut dbg: ResMut<CartDebug>,
 ) {
+    // A field a debugging host may write: non-zero and the ship flies itself.
+    dbg.set("autopilot", 0.0);
     commands.spawn(Camera2d);
     // backdrop stars: plain coloured sprites, no texture
     for i in 0..90 {
@@ -138,6 +143,9 @@ fn fly(
     time: Res<Time>,
     game: Res<Game>,
     pads: Query<&Gamepad>,
+    dbg: Res<CartDebug>,
+    stars: Query<&Transform, (With<Star>, Without<Ship>)>,
+    rocks: Query<(&Rock, &Transform), Without<Ship>>,
     mut ship: Query<(&mut Transform, &mut Sprite), With<Ship>>,
 ) {
     let Ok((mut t, mut sprite)) = ship.single_mut() else { return };
@@ -151,6 +159,13 @@ fn fly(
         if pad.pressed(GamepadButton::DPadDown) { dir.y -= 1.0; }
         if pad.pressed(GamepadButton::South) { boost = 1.8; }
     }
+    if dbg.get("autopilot").unwrap_or(0.0) != 0.0 {
+        dir = autopilot(
+            t.translation.truncate(),
+            stars.iter().map(|s| s.translation.truncate()),
+            rocks.iter().map(|(r, rt)| (rt.translation.truncate(), r.radius)),
+        );
+    }
     if game.over {
         dir = Vec2::ZERO;
     }
@@ -163,6 +178,26 @@ fn fly(
     // a hit tints the ship and fades back over half a second (no flashing)
     let k = (game.hurt / 0.5).clamp(0.0, 1.0);
     sprite.color = Color::srgb(1.0, 1.0 - 0.6 * k, 1.0 - 0.6 * k);
+}
+
+/// Where the autopilot steers: at the nearest star, and away from any rock
+/// that is close.
+fn autopilot(ship: Vec2, stars: impl Iterator<Item = Vec2>, rocks: impl Iterator<Item = (Vec2, f32)>) -> Vec2 {
+    let mut dir = Vec2::ZERO;
+    if let Some(star) = stars.min_by(|a, b| a.distance(ship).total_cmp(&b.distance(ship))) {
+        let to = star - ship;
+        if to.length() > 6.0 {
+            dir = to.normalize();
+        }
+    }
+    for (rock, radius) in rocks {
+        let away = ship - rock;
+        let reach = radius + 70.0;
+        if away.length() < reach {
+            dir += away.normalize_or_zero() * 3.0 * (1.0 - away.length() / reach);
+        }
+    }
+    dir
 }
 
 fn spawn(

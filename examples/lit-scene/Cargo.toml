@@ -13,6 +13,9 @@ crate-type = ["cdylib"]
 # Ask for a core WebGPU device (CartConfig::prefer_core); the gate builds
 # this as lit-scene-core.
 prefer-core = []
+# Render at 3840x2160 instead of 960x540: the cart tools/capture-art.mjs
+# shoots for the cover and background pictures. Not a cart to ship.
+key-art = []
 
 [dependencies]
 wasmcart-bevy = { workspace = true, features = ["render"] }

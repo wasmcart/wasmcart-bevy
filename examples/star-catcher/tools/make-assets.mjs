@@ -5,6 +5,7 @@ import { writeFileSync, mkdirSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { shipPixel, starPixel } from './sprites.mjs';
 
 const out = join(dirname(fileURLToPath(import.meta.url)), '..', 'assets');
 mkdirSync(out, { recursive: true });
@@ -42,43 +43,10 @@ function png(w, h, pixel) {
     chunk('IHDR', ihdr), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0)),
   ]);
 }
-const smooth = (e0, e1, x) => { const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
-
-// Ship: a swept arrowhead with a cockpit and an engine glow, 64x64.
-writeFileSync(join(out, 'ship.png'), png(64, 64, (x, y) => {
-  const u = (x + 0.5 - 32) / 32, v = (y + 0.5 - 32) / 32; // v: -1 top (nose) .. 1 bottom
-  const half = (v + 0.9) * 0.55 * (v < 0.55 ? 1 : 1 - (v - 0.55) * 2.2);
-  const d = half - Math.abs(u);
-  const body = smooth(-0.04, 0.03, d) * (v > -0.9 ? 1 : 0);
-  if (body <= 0) {
-    const g = Math.exp(-((u * u) / 0.02 + ((v - 0.78) ** 2) / 0.01));
-    return [255, 170 * g + 60, 40, 255 * g];
-  }
-  const shade = 0.55 + 0.45 * (1 - Math.abs(u) / Math.max(half, 0.01));
-  const cockpit = Math.exp(-((u * u) / 0.008 + ((v + 0.15) ** 2) / 0.03));
-  const stripe = Math.abs(Math.abs(u) - 0.18) < 0.035 && v > 0.1 ? 1 : 0;
-  return [
-    (70 + 120 * shade) * (1 - cockpit) + 120 * cockpit + 140 * stripe,
-    (110 + 110 * shade) * (1 - cockpit) + 230 * cockpit + 30 * stripe,
-    (170 + 80 * shade) * (1 - cockpit) + 255 * cockpit,
-    255 * body,
-  ];
-}));
-
-// Star: a five-pointed gold star with a soft glow, 48x48.
-writeFileSync(join(out, 'star.png'), png(48, 48, (x, y) => {
-  const u = (x + 0.5 - 24) / 24, v = (y + 0.5 - 24) / 24;
-  const r = Math.hypot(u, v), a = Math.atan2(v, u) + Math.PI / 2;
-  const sector = 2 * Math.PI / 5;
-  const m = ((a % sector) + sector) % sector;
-  const t = 1 - Math.abs(m - sector / 2) / (sector / 2);
-  const edge = 0.36 + 0.58 * Math.pow(1 - t, 2.2);
-  const inside = smooth(0.03, -0.03, r - edge);
-  const glow = Math.exp(-r * r * 5) * 0.6;
-  const a8 = Math.min(1, inside + glow) * 255;
-  const hot = 1 - r;
-  return [255, 190 + 60 * hot, 60 + 150 * hot * inside, a8];
-}));
+// The sprites are formulas (sprites.mjs), sampled here at the size the cart loads.
+const sample = (size, pixel) => png(size, size, (x, y) => pixel((x + 0.5 - size / 2) / (size / 2), (y + 0.5 - size / 2) / (size / 2)));
+writeFileSync(join(out, 'ship.png'), sample(64, shipPixel));
+writeFileSync(join(out, 'star.png'), sample(48, starPixel));
 
 // Pickup chime: two quick rising sine notes, 16-bit mono 22050 Hz.
 {

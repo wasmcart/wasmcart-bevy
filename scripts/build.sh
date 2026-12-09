@@ -21,7 +21,7 @@ pack() {
   fi
 }
 
-AUTHOR="wasmcart-bevy"
+AUTHOR="Luis Montes"
 
 # name width height controls title description [package features]
 CARTS=(
@@ -44,8 +44,12 @@ for entry in "${CARTS[@]}"; do
         --width "$w" --height "$h" --controls "$controls" --output "dist/$name.wasc")
   [[ -d "examples/$pkg/assets" ]] && args+=(--assets "examples/$pkg/assets")
   # Launcher art, once the directory holds something wasmcart-pack --art reads.
-  if [[ -n "$(find "examples/$pkg/art" -maxdepth 1 \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -name art.json \) 2>/dev/null | head -n 1)" ]]; then
-    args+=(--art "examples/$pkg/art")
+  # A cart built from another example's package (lit-scene-core) has its own
+  # art-<name> there, when it has one.
+  art="examples/$pkg/art"
+  [[ -d "examples/$pkg/art-$name" ]] && art="examples/$pkg/art-$name"
+  if [[ -n "$(find "$art" -maxdepth 1 \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -name art.json \) 2>/dev/null | head -n 1)" ]]; then
+    args+=(--art "$art")
   fi
   # The size line, then the checklist wasmcart-pack 0.47.0 and later print for
   # what the cart lacks that launchers show.

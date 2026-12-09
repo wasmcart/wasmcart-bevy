@@ -1,0 +1,25 @@
+{
+  "icon": "icon.png",
+  "cover": "cover.jpg",
+  "background": "background.jpg",
+  "logo": "logo.png",
+  "title": "title.png",
+  "screenshots": [
+    {
+      "path": "screenshot-1.png",
+      "label": "Score 30 on the last life: the ship weaves between two red rocks for the falling stars"
+    },
+    {
+      "path": "screenshot-2.png",
+      "label": "A star and a rock falling side by side, the ship steering clear of the rock"
+    },
+    {
+      "path": "screenshot-3.png",
+      "label": "Climbing toward a star as a rock drops past"
+    },
+    {
+      "path": "screenshot-4.png",
+      "label": "Score 25: the ship boosts up after a star at the top of the screen"
+    }
+  ]
+}
